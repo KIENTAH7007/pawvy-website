@@ -9,6 +9,7 @@ import ProductCard from '../../components/ProductCard';
 import { displayBrandName } from '../../lib/brandSlugs';
 import { productDisplayName } from '../../lib/productDisplayName';
 import { formatPrice } from '../../lib/formatPrice';
+import { whatsappLink } from '../../lib/whatsapp';
 
 const FREE_SHIPPING_THRESHOLD = 60; // must match server/routes/checkout.js — see note there
 const SHIPPING_COST = 3;            // must match server/routes/checkout.js — see note there
@@ -42,6 +43,10 @@ export default function CartPage() {
   const [refCode, setRefCode] = useState('');
   const [refState, setRefState] = useState('idle'); // idle | checking | valid | invalid
   const [loggedInAddress, setLoggedInAddress] = useState('');
+  // Delivery is Singapore-only for now. Any other country stops checkout and points to WhatsApp,
+  // where the order is arranged separately. (The server enforces this too — pawvy-app checkout.js.)
+  const [country, setCountry] = useState('SG'); // 'SG' | 'OTHER'
+  const overseas = country !== 'SG';
   // Prefill from a remembered referral link, then let the customer type or change it.
   useEffect(() => { const saved = readRefCode(); if (saved) setRefCode(saved); }, []);
   useEffect(() => {
@@ -90,6 +95,7 @@ export default function CartPage() {
 
   async function handleCheckout() {
     setCheckoutError(null);
+    if (overseas) return; // button is disabled for overseas; this is just a safety net
 
     if (!customer) {
       if (!guest.email.trim()) { setCheckoutError('Please enter your email.'); return; }
@@ -101,6 +107,7 @@ export default function CartPage() {
       const body = {
         items: items.map(i => ({ product_id: i.id, qty: i.qty })),
         shipping_address: customer ? loggedInAddress : guest.address,
+        shipping_country: 'SG',
         buttons_redeem: customer ? requestedB : 0,
       };
       // The code typed in the checkout field wins; otherwise a referral link remembered for 30 days still counts.
@@ -187,6 +194,7 @@ export default function CartPage() {
                     placeholder="Where should we ship this?"
                   />
                 </div>
+                <CountryField country={country} onChange={setCountry} />
               </>
             ) : (
               <>
@@ -198,6 +206,7 @@ export default function CartPage() {
                 <FormField label="Name" value={guest.name} onChange={v => setGuest(g => ({ ...g, name: v }))} />
                 <FormField label="Phone" value={guest.phone} onChange={v => setGuest(g => ({ ...g, phone: v }))} />
                 <FormField label="Shipping address" value={guest.address} onChange={v => setGuest(g => ({ ...g, address: v }))} />
+                <CountryField country={country} onChange={setCountry} />
 
                 <label style={{ display: 'flex', alignItems: 'flex-start', gap: 9, marginTop: 14, fontSize: 13.5, color: 'var(--dark-gray)' }}>
                   <input
@@ -284,10 +293,23 @@ export default function CartPage() {
             <p style={{ color: 'crimson', fontSize: 13, marginTop: 12 }}>{checkoutError}</p>
           )}
 
+          {overseas && (
+            <div className="overseas-note" role="note">
+              <p>We currently deliver within Singapore only. For overseas orders, please message us on WhatsApp and we&rsquo;ll arrange it with you.</p>
+              <a
+                className="overseas-wa"
+                href={whatsappLink('Hi Pawvy! I\u2019d like to place an order for delivery outside Singapore. My country is ')}
+                target="_blank" rel="noopener noreferrer"
+              >
+                Chat with us on WhatsApp
+              </a>
+            </div>
+          )}
+
           <button
-            onClick={handleCheckout} disabled={checkingOut}
+            onClick={handleCheckout} disabled={checkingOut || overseas}
             className="btn btn-orange"
-            style={{ width: '100%', justifyContent: 'center', marginTop: 16, opacity: checkingOut ? 0.6 : 1, cursor: checkingOut ? 'wait' : 'pointer' }}
+            style={{ width: '100%', justifyContent: 'center', marginTop: 16, opacity: (checkingOut || overseas) ? 0.6 : 1, cursor: checkingOut ? 'wait' : (overseas ? 'not-allowed' : 'pointer') }}
           >
             <span>{checkingOut ? 'Redirecting to payment…' : `Checkout — Pay ${formatPrice(total)}`}</span>
           </button>
@@ -315,6 +337,18 @@ function Row({ label, value, bold }) {
     <div className={`cart-row-summary${bold ? ' bold' : ''}`}>
       <span>{label}</span>
       <span>{formatPrice(value)}</span>
+    </div>
+  );
+}
+
+function CountryField({ country, onChange }) {
+  return (
+    <div className="field">
+      <label>Country</label>
+      <select value={country} onChange={e => onChange(e.target.value)}>
+        <option value="SG">Singapore</option>
+        <option value="OTHER">Other country (overseas)</option>
+      </select>
     </div>
   );
 }

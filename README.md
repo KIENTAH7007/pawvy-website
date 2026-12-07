@@ -1,30 +1,28 @@
-# Pawvy Website — Multiple product photos
+# Pawvy Website - Overseas checkout stop
 
-Deploy the **Pawvy App zip first**, then this one. Until a SKU has extra photos in the app, nothing looks different.
+## What changed
+Cart page now has a **Country** field (Singapore / Other country). Choosing Other country shows a short message and a WhatsApp chat button (Janice, 6596894853, with a prefilled message) and disables the Checkout button. Singapore behaves as before. No other wording on the site was changed. The floating WhatsApp button is unchanged (link logic moved to lib/whatsapp.js).
 
-## What changes
-- **Product page**: if a SKU has extra photos, a big photo with arrows, thumbnails underneath, and swipe on phones. No auto-rotation.
-- **Shop grid cards**: arrows on desktop (click for the next photo, no hover effect), swipe + dots on phones. Clicking the photo itself still opens the product.
-- **Grouped brand cards** (Lillidale, Salmoil, Puzzle Feeder, East Sea Brother, GiGwi): the card's cover stays as it is; photos added to the card's default SKU follow it with the same arrows / swipe.
-- Better Bone's brand-page cards are a different card type and are unchanged this round (its Shop cards and product pages do get photos).
+Deploy the **App zip first**, then this one.
 
-## Files (complete files, copy over the same paths)
-app/globals.css, app/shop/[id]/page.js,
-components/BrandDeepDive.jsx, CategoryBrowser.jsx, FitCard.jsx, ProductCard.jsx, ImageCarousel.jsx (NEW)
+## Files (complete, replace as-is)
+- app/cart/page.js
+- app/globals.css
+- components/WhatsAppButton.jsx
+- lib/whatsapp.js  (new)
 
-## Deploy to STAGING first
+## Staging
 ```
-cd pawvy-website
 git checkout staging
 git pull
 git merge main
-# copy every file from this zip into the repo, same paths (replace when asked)
-git add -A
-git commit -m "Multiple product photos: gallery, shop arrows/swipe, grouped cards"
+# copy the files from this zip into the repo, same paths
+git add app/cart/page.js app/globals.css components/WhatsAppButton.jsx lib/whatsapp.js
+git commit -m "Cart: stop checkout for overseas orders, link to WhatsApp"
 git push origin staging
 ```
 
-## Then merge to MAIN
+## Merge to main (after you have checked staging)
 ```
 git checkout main
 git pull

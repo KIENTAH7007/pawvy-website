@@ -1,11 +1,12 @@
 // No 'use client' needed — this is a static link with no state or hooks,
 // so it can render as a Server Component (slightly better for performance,
 // nothing to hydrate).
-const WHATSAPP_NUMBER = '6596894853'; // Janice's WhatsApp
+import { whatsappLink } from '../lib/whatsapp';
+
 const DEFAULT_MESSAGE = 'Hi Pawvy! I have a question about ';
 
 export default function WhatsAppButton() {
-  const href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(DEFAULT_MESSAGE)}`;
+  const href = whatsappLink(DEFAULT_MESSAGE);
 
   return (
     <a
