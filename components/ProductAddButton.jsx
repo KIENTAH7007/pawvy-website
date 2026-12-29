@@ -100,6 +100,7 @@ export default function ProductAddButton({ products, productLabel, variants, ser
         seriesExcludes: v.seriesExcludes,
         variationIncludes: v.variationIncludes,
         variationIncludesAny: v.variationIncludesAny,
+        idEquals: v.idEquals,
       })[0] || null;
       return { label: v.label, hex: v.hex, image: v.image, default: v.default, forceImage: v.forceImage, product: match };
     });

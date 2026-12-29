@@ -1,5 +1,12 @@
 'use client';
 
+// UPDATE (Dec 2026): the cards now come from the Pawvy App first. Each GiGwi product
+// can be given a category, card name, size label and "featured" flag in Products &
+// Pricing -> Shop Settings; buildBrowserFromProducts() below turns those into the same
+// cards as before, so archiving a SKU removes it here and un-archiving brings it back.
+// The fixed list in lib/brandContent.js (described next) is now only the FALLBACK, used
+// if the app has not set a category on any GiGwi product.
+//
 // GiGwi's shop-by-category browser. Unlike every other brand's deep-dive
 // cards (BetterBone/Lillidale/Salmoil), nothing here is individually
 // curated — with 100+ SKUs, KT's Excel gives category + SKU prefix (+
@@ -34,11 +41,48 @@ function matchByPrefix(products, prefix) {
   }) || null;
 }
 
+// A variant is either a SKU prefix (the fixed list in lib/brandContent.js, used
+// as the fallback) or a real product id (cards built from the category settings
+// in the Pawvy App, see buildBrowserFromProducts below).
+function matchVariant(products, v) {
+  return v.productId != null ? (products.find(p => p.id === v.productId) || null) : matchByPrefix(products, v.skuPrefix);
+}
+
+// Cards from the Pawvy App (Products & Pricing -> Shop Settings -> GiGwi website
+// page). Tabs keep the same ids, labels and order as the fixed list; every ACTIVE
+// product the app has put in a category becomes part of its card, so archiving a
+// SKU removes it here with no website change. Returns null when the app has not
+// set any category on any product (older app, or nothing configured) -- the page
+// then falls back to the fixed list, exactly as before.
+function buildBrowserFromProducts(browser, products) {
+  if (!products.some(p => p.web_category)) return null;
+  const tabs = browser.tabs.map(tab => {
+    const byCard = new Map();
+    products.filter(p => p.web_category === tab.id && p.web_card).forEach(p => {
+      if (!byCard.has(p.web_card)) byCard.set(p.web_card, []);
+      byCard.get(p.web_card).push(p);
+    });
+    const cards = [...byCard.entries()].map(([name, list]) => {
+      const featured = list.some(p => p.web_featured);
+      const hasLabels = list.some(p => p.web_label);
+      if (!hasLabels && list.length === 1) {
+        return { type: 'single', name, featured, productId: list[0].id };
+      }
+      return {
+        type: 'group', name, featured,
+        variants: list.map(p => ({ label: p.web_label || p.variation || p.item_series, productId: p.id })),
+      };
+    });
+    return { id: tab.id, label: tab.label, cards };
+  });
+  return { ...browser, tabs };
+}
+
 // A "single" card is just a group with one variant — shared by GiGwiCard
 // (rendering) and the New/Featured/Alphabetical ordering logic below, so
 // both always agree on what a card's real variant list is.
 function cardVariants(card) {
-  return card.type === 'single' ? [{ skuPrefix: card.skuPrefix }] : card.variants;
+  return card.type === 'single' ? [card.productId != null ? { productId: card.productId } : { skuPrefix: card.skuPrefix }] : card.variants;
 }
 
 // Fisher-Yates — reshuffles on every mount (i.e. every page load/nav),
@@ -68,7 +112,7 @@ function shuffle(arr) {
 function GiGwiCard({ card, products }) {
   const variants = cardVariants(card);
 
-  const matches = variants.map(v => matchByPrefix(products, v.skuPrefix));
+  const matches = variants.map(v => matchVariant(products, v));
   const coverMatch = matches.find(m => m?.image_url) || matches.find(Boolean);
   const prices = matches.filter(Boolean).map(m => m.effective_price_rrp_sg);
   const minPrice = prices.length ? Math.min(...prices) : null;
@@ -109,11 +153,10 @@ function GiGwiCard({ card, products }) {
             <span className="brand-tag">GiGwi</span>
           </div>
           <div className="thumb">
-            {anyNew && <span className="new-tag">New</span>}
             {coverSlot}
           </div>
           <div className="info">
-            <h3>{card.name}</h3>
+            <h3>{anyNew && <span className="name-new">New</span>}{card.name}</h3>
             <div className="price">
               {minPrice != null ? (variants.length > 1 ? `From ${formatPrice(minPrice)}` : formatPrice(minPrice)) : ''}
             </div>
@@ -125,11 +168,10 @@ function GiGwiCard({ card, products }) {
             <span className="brand-tag">GiGwi</span>
           </div>
           <div className="thumb">
-            {anyNew && <span className="new-tag">New</span>}
             {coverSlot}
           </div>
           <div className="info">
-            <h3>{card.name}</h3>
+            <h3>{anyNew && <span className="name-new">New</span>}{card.name}</h3>
             <div className="price">
               {minPrice != null ? (variants.length > 1 ? `From ${formatPrice(minPrice)}` : formatPrice(minPrice)) : ''}
             </div>
@@ -137,13 +179,14 @@ function GiGwiCard({ card, products }) {
         </>
       )}
       <div className="info" style={{ paddingTop: 0 }}>
-        <ProductAddButton products={products} productLabel={card.name} variants={variants.map(v => ({ label: v.label, seriesIncludes: v.skuPrefix }))} />
+        <ProductAddButton products={products} productLabel={card.name} variants={variants.map(v => ({ label: v.label, seriesIncludes: v.skuPrefix, idEquals: v.productId }))} />
       </div>
     </div>
   );
 }
 
-export default function CategoryBrowser({ browser, products }) {
+export default function CategoryBrowser({ browser: fixedBrowser, products }) {
+  const browser = useMemo(() => buildBrowserFromProducts(fixedBrowser, products) || fixedBrowser, [fixedBrowser, products]);
   const [activeTab, setActiveTab] = useState(browser.tabs[0]?.id);
 
   // Out-of-stock sink (Aug 2026, per KT): a card only sinks to the
@@ -183,7 +226,7 @@ export default function CategoryBrowser({ browser, products }) {
   // mount, in the same render pass — no flash of unshuffled order.
   const orderedByTab = useMemo(() => {
     function orderWithinGroup(cards) {
-      const isNewCard = card => cardVariants(card).some(v => matchByPrefix(products, v.skuPrefix)?.is_new_active);
+      const isNewCard = card => cardVariants(card).some(v => matchVariant(products, v)?.is_new_active);
       const newCards = cards.filter(isNewCard).sort((a, b) => a.name.localeCompare(b.name));
       const featuredCards = shuffle(cards.filter(c => c.featured && !isNewCard(c)));
       const restCards = cards.filter(c => !c.featured && !isNewCard(c)).sort((a, b) => a.name.localeCompare(b.name));
@@ -195,9 +238,9 @@ export default function CategoryBrowser({ browser, products }) {
       // Only cards with at least one currently-active matching product —
       // archived/removed SKUs disappear rather than sitting broken on
       // the page (see the matchByPrefix note above the component).
-      const visible = tab.cards.filter(card => cardVariants(card).some(v => matchByPrefix(products, v.skuPrefix)));
+      const visible = tab.cards.filter(card => cardVariants(card).some(v => matchVariant(products, v)));
       const allVariantsOOS = card => cardVariants(card).every(v => {
-        const matched = matchByPrefix(products, v.skuPrefix);
+        const matched = matchVariant(products, v);
         return !matched || matched.stock_status === 'out_of_stock';
       });
 
@@ -233,7 +276,7 @@ export default function CategoryBrowser({ browser, products }) {
         </div>
         <div className="product-grid">
           {activeCards.map(card => (
-            <GiGwiCard key={card.type === 'single' ? card.skuPrefix : card.name} card={card} products={products} />
+            <GiGwiCard key={`${activeTab}-${card.name}`} card={card} products={products} />
           ))}
         </div>
       </div>

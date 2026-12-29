@@ -130,12 +130,11 @@ export default function FitCard({ item, products, id }) {
 
   return (
     <div className="pf-fit-card" id={id}>
-      {isNew && <span className="new-tag">New</span>}
       {primary ? (
         <Link href={`${productUrl(primary)}?siblings=${siblingIds}`} className="pf-fit-card-link">
           {slot}
           <div className="pf-fit-info" style={{ paddingBottom: 0 }}>
-            <h3>{item.name}</h3>
+            <h3>{isNew && <span className="name-new">New</span>}{item.name}</h3>
             <div className="fit-for">{item.fitFor}</div>
             {minPrice != null && (
               <div className="price">{item.variants.length > 1 ? `From ${formatPrice(minPrice)}` : formatPrice(minPrice)}</div>
@@ -146,7 +145,7 @@ export default function FitCard({ item, products, id }) {
         <>
           {slot}
           <div className="pf-fit-info" style={{ paddingBottom: 0 }}>
-            <h3>{item.name}</h3>
+            <h3>{isNew && <span className="name-new">New</span>}{item.name}</h3>
             <div className="fit-for">{item.fitFor}</div>
             {minPrice != null && (
               <div className="price">{item.variants.length > 1 ? `From ${formatPrice(minPrice)}` : formatPrice(minPrice)}</div>

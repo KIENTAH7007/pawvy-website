@@ -21,9 +21,9 @@ export default function ProductCard({ product: p, onAdd }) {
       <Link href={productUrl(p)}>
         <div className="card-tags">
           <span className="brand-tag" style={{ color: p.brand_color || 'var(--navy)' }}>{displayBrandName(p.brand_name)}</span>
+          {p.is_new_active && <span className="new-pill">New</span>}
         </div>
         <div className="thumb">
-          {p.is_new_active && <span className="new-tag">New</span>}
           {p.image_url ? (
             // Extra photos (p.gallery) flip with arrows / swipe; with none, this is the same single <img> as before.
             <ImageCarousel
