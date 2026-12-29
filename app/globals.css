@@ -1307,3 +1307,34 @@ footer.site-footer { background: var(--navy); color: var(--cream); padding-top: 
 .overseas-note p { margin: 0 0 10px; font-size: 14px; line-height: 1.5; color: var(--navy); }
 .overseas-wa { display: inline-flex; align-items: center; justify-content: center; background: #25D366; color: #fff; font-weight: 700; font-size: 14px; padding: 10px 18px; border-radius: 999px; text-decoration: none; }
 .overseas-wa:hover { filter: brightness(.95); }
+
+
+/* BetterBone GO (Dec 2026) — "Find the right BetterBone" guide, GO colour strip, hero badge */
+.bb-guide-section { padding: 56px 0; background: var(--cream); border-bottom: 1px solid var(--line); }
+.bb-guide { max-width: 980px; margin: 0 auto; background: var(--ivory); border: 2px solid rgba(20,33,61,.08); border-radius: 24px; padding: 32px 32px 28px; }
+.bb-guide h2 { font-weight: 900; font-size: 30px; color: var(--navy); text-align: center; margin: 0; }
+.bb-guide-sub { margin: 6px 0 26px; text-align: center; font-size: 14px; color: var(--dark-gray); }
+.bb-guide-q { font-size: 15px; font-weight: 700; color: var(--navy); margin-bottom: 10px; }
+.bb-guide-q span { color: var(--orange); }
+.bb-guide-options { display: grid; gap: 14px; margin-bottom: 24px; }
+.bb-guide-options-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.bb-guide-options-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.bb-guide-btn { display: flex; flex-direction: column; gap: 4px; text-align: left; background: #fff; color: var(--navy); border: 2px solid rgba(20,33,61,.15); border-radius: 16px; padding: 14px 16px; font: inherit; cursor: pointer; transition: border-color .15s ease, background .15s ease; }
+.bb-guide-btn:hover { border-color: var(--orange); }
+.bb-guide-btn.active { background: var(--navy); border-color: var(--navy); color: var(--cream); }
+.bb-guide-btn-row { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 15px; }
+.bb-guide-btn-row i { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.bb-guide-claim { padding-left: 18px; font-size: 13px; font-weight: 600; color: var(--dark-gray); }
+.bb-guide-btn.active .bb-guide-claim { color: var(--cream); }
+.bb-guide-result { background: var(--navy); color: var(--cream); border-radius: 18px; padding: 18px 22px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+.bb-guide-result-k { font-size: 13px; color: var(--cream); }
+.bb-guide-result-t { font-family: 'Fraunces', serif; font-weight: 900; font-size: 22px; }
+.bb-guide-result-c { font-size: 13px; margin-top: 2px; }
+@media (max-width: 760px) {
+  .bb-guide { padding: 24px 18px 20px; }
+  .bb-guide-options-3, .bb-guide-options-2 { grid-template-columns: 1fr; }
+}
+.durability-band { position: absolute; left: 0; right: 0; bottom: 0; height: 8px; }
+.btn-badge { display: inline-block; margin-left: 8px; padding: 2px 8px; border-radius: 999px; background: var(--orange); color: var(--navy); font-size: 11px; font-weight: 800; letter-spacing: .4px; text-transform: uppercase; }
+.durability-alt { background: var(--cream); border-top: 1px solid var(--line); }
+.durability-alt .durability-card { background: var(--ivory); }

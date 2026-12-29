@@ -33,6 +33,7 @@ import CategoryBrowser from './CategoryBrowser';
 import FitCard from './FitCard';
 import WildBalanceDeepDive from './WildBalanceDeepDive';
 import HardnessSelector from './HardnessSelector';
+import BetterBoneGuide from './BetterBoneGuide';
 
 // Out-of-stock sink (Aug 2026, per KT) — same rule as GiGwi's category
 // browser (see CategoryBrowser.jsx), applied here to the fitCards /
@@ -96,7 +97,137 @@ const VetIcon = () => (
 
 export default function BrandDeepDive({ deepDive, brandDisplayName, products }) {
   if (!deepDive) return null;
-  const { chew, durability, intro, featureSplit, stats, checklist, fishGroups, fitCards, pillars, beforeAfter, fitCardGroups, selector, categoryIntro, browser, wildBalanceSections } = deepDive;
+  const { chew, durability: durabilityRaw, intro, featureSplit, stats, checklist, fishGroups, fitCards, pillars, beforeAfter, fitCardGroups, selector, categoryIntro, browser, wildBalanceSections } = deepDive;
+
+  // BetterBone GO (Dec 2026): when at least one GO product is active, the
+  // page shows a two-question guide, a Wishbone block and a GO block. With no
+  // GO products everything below renders exactly as it did before GO existed.
+  const goCfg = durabilityRaw && durabilityRaw.go;
+  const hasGo = !!(goCfg && findMatches(products, { seriesIncludes: goCfg.seriesIncludes }).length > 0);
+  const durability = durabilityRaw && hasGo ? { ...durabilityRaw, ...durabilityRaw.withGo } : durabilityRaw;
+
+  // Card label: shows every naming still in use ("Light / Soft" while some
+  // active product still carries the old Soft name), per KT Dec 2026.
+  const cardLabel = (lvl, cardMatches) => {
+    if (!lvl.labelVariants) return lvl.label;
+    const vars = cardMatches.map(m => (m.variation || '').toLowerCase());
+    const present = lvl.labelVariants.filter(v => vars.some(x => x.includes(v.toLowerCase())));
+    return (present.length ? present : [lvl.labelVariants[0]]).join(' / ');
+  };
+  const levelHasProducts = (lvl) => findMatches(products, {
+    seriesIncludes: lvl.seriesIncludes, seriesExcludes: lvl.seriesExcludes,
+    variationIncludes: lvl.variationIncludes, variationIncludesAny: lvl.variationIncludesAny,
+  }).length > 0;
+
+  const renderDurability = (dur, o) => (
+      <section className={`durability${o.alt ? ' durability-alt' : ''}`} id={o.sectionId}>
+          <div className="wrap">
+            <div className="durability-head">
+              <div className="eyebrow center">{dur.eyebrow}</div>
+              <h2>{dur.heading}</h2>
+              <p>{dur.sub}</p>
+            </div>
+            {!o.hideSelector && <HardnessSelector levels={dur.levels} />}
+            <div className="durability-grid">
+              {dur.levels.map(lvl => {
+                // Click-through target (Aug 2026, per customer feedback via
+                // KT): same real products this card's Add to Cart button
+                // would resolve to — see pickPrimaryMatch's comment in
+                // lib/matching.js for why this is a separate, small
+                // resolution rather than sharing ProductAddButton's
+                // internal logic.
+                const cardMatches = findMatches(products, {
+                  seriesIncludes: lvl.seriesIncludes,
+                  seriesExcludes: lvl.seriesExcludes,
+                  variationIncludes: lvl.variationIncludes,
+                  variationIncludesAny: lvl.variationIncludesAny,
+                });
+                const primary = pickPrimaryMatch(cardMatches);
+                // Price display (Aug 2026, per KT/Janice) — same
+                // min-price/"From $X" logic FitCard.jsx now uses,
+                // computed from cardMatches (already resolved above for
+                // the click-through target), not a separate lookup.
+                const cardPrices = cardMatches.map(m => m.effective_price_rrp_sg).filter(p => p != null);
+                const cardMinPrice = cardPrices.length ? Math.min(...cardPrices) : null;
+                // Explicit sibling ID list (Aug 2026 fix) — the PDP's
+                // variant switcher trusts this over re-deriving via
+                // item_series, since that doesn't hold for every brand's
+                // data shape (see the comment on ?ids= in pawvy-app's
+                // shop.js). cardMatches is exactly the same set this
+                // card's own Add to Cart button already resolved.
+                const siblingIds = cardMatches.map(m => m.id).join(',');
+                const shownLabel = cardLabel(lvl, cardMatches);
+                const showClaim = lvl.productName && !hasGo;
+                return (
+                <div className="durability-card" id={`${o.cardPrefix}${lvl.label.toLowerCase()}`} key={lvl.label}>
+                  {primary ? (
+                    <Link href={`${productUrl(primary)}?siblings=${siblingIds}`} className="durability-card-link">
+                      <div className="durability-image-wrap">
+                        <ImageSlot image={lvl.image} alt={lvl.label} hint={lvl.imageHint} className="durability-image" />
+                        {lvl.band && <div className="durability-band" style={{ background: lvl.band }} />}
+                        <div className="durability-product-badge">
+                          <ImageSlot image={lvl.productImage} alt={lvl.productName} hint={lvl.productImageHint || `${lvl.label} pack`} className="durability-product-badge-img" />
+                        </div>
+                      </div>
+                      <div className="durability-info">
+                        <div className="durability-label-row">
+                          <span className="durability-label">{shownLabel}</span>
+                          <BiteMeter level={lvl.level} />
+                        </div>
+                        <p className="durability-caption">{lvl.caption}</p>
+                        {cardMinPrice != null && (
+                          <div className="price">{cardMatches.length > 1 ? `From ${formatPrice(cardMinPrice)}` : formatPrice(cardMinPrice)}</div>
+                        )}
+                        {showClaim && (
+                          <div className="product-divider">
+                            <p className="product-name">{lvl.productName}</p>
+                          </div>
+                        )}
+                      </div>
+                    </Link>
+                  ) : (
+                    <>
+                      <div className="durability-image-wrap">
+                        <ImageSlot image={lvl.image} alt={lvl.label} hint={lvl.imageHint} className="durability-image" />
+                        {lvl.band && <div className="durability-band" style={{ background: lvl.band }} />}
+                        <div className="durability-product-badge">
+                          <ImageSlot image={lvl.productImage} alt={lvl.productName} hint={lvl.productImageHint || `${lvl.label} pack`} className="durability-product-badge-img" />
+                        </div>
+                      </div>
+                      <div className="durability-info">
+                        <div className="durability-label-row">
+                          <span className="durability-label">{shownLabel}</span>
+                          <BiteMeter level={lvl.level} />
+                        </div>
+                        <p className="durability-caption">{lvl.caption}</p>
+                        {cardMinPrice != null && (
+                          <div className="price">{cardMatches.length > 1 ? `From ${formatPrice(cardMinPrice)}` : formatPrice(cardMinPrice)}</div>
+                        )}
+                        {showClaim && (
+                          <div className="product-divider">
+                            <p className="product-name">{lvl.productName}</p>
+                          </div>
+                        )}
+                      </div>
+                    </>
+                  )}
+                  <div className="durability-info" style={{ paddingTop: 0 }}>
+                    <ProductAddButton
+                      products={products}
+                      productLabel={`BetterBone${o.productPrefix} ${shownLabel}`}
+                      seriesIncludes={lvl.seriesIncludes}
+                      seriesExcludes={lvl.seriesExcludes}
+                      variationIncludes={lvl.variationIncludes}
+                      variationIncludesAny={lvl.variationIncludesAny}
+                    />
+                  </div>
+                </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+  );
 
   return (
     <>
@@ -179,110 +310,32 @@ export default function BrandDeepDive({ deepDive, brandDisplayName, products }) 
         </section>
       )}
 
-      {durability && (
-        <section className="durability" id="shop">
+      {durability && hasGo && (
+        <section className="bb-guide-section" id="shop">
           <div className="wrap">
-            <div className="durability-head">
-              <div className="eyebrow center">{durability.eyebrow}</div>
-              <h2>{durability.heading}</h2>
-              <p>{durability.sub}</p>
-            </div>
-            <HardnessSelector levels={durability.levels} />
-            <div className="durability-grid">
-              {durability.levels.map(lvl => {
-                // Click-through target (Aug 2026, per customer feedback via
-                // KT): same real products this card's Add to Cart button
-                // would resolve to — see pickPrimaryMatch's comment in
-                // lib/matching.js for why this is a separate, small
-                // resolution rather than sharing ProductAddButton's
-                // internal logic.
-                const cardMatches = findMatches(products, {
-                  seriesIncludes: lvl.seriesIncludes,
-                  seriesExcludes: lvl.seriesExcludes,
-                  variationIncludes: lvl.variationIncludes,
-                  variationIncludesAny: lvl.variationIncludesAny,
-                });
-                const primary = pickPrimaryMatch(cardMatches);
-                // Price display (Aug 2026, per KT/Janice) — same
-                // min-price/"From $X" logic FitCard.jsx now uses,
-                // computed from cardMatches (already resolved above for
-                // the click-through target), not a separate lookup.
-                const cardPrices = cardMatches.map(m => m.effective_price_rrp_sg).filter(p => p != null);
-                const cardMinPrice = cardPrices.length ? Math.min(...cardPrices) : null;
-                // Explicit sibling ID list (Aug 2026 fix) — the PDP's
-                // variant switcher trusts this over re-deriving via
-                // item_series, since that doesn't hold for every brand's
-                // data shape (see the comment on ?ids= in pawvy-app's
-                // shop.js). cardMatches is exactly the same set this
-                // card's own Add to Cart button already resolved.
-                const siblingIds = cardMatches.map(m => m.id).join(',');
-                return (
-                <div className="durability-card" id={`durability-card-${lvl.label.toLowerCase()}`} key={lvl.label}>
-                  {primary ? (
-                    <Link href={`${productUrl(primary)}?siblings=${siblingIds}`} className="durability-card-link">
-                      <div className="durability-image-wrap">
-                        <ImageSlot image={lvl.image} alt={lvl.label} hint={lvl.imageHint} className="durability-image" />
-                        <div className="durability-product-badge">
-                          <ImageSlot image={lvl.productImage} alt={lvl.productName} hint={lvl.productImageHint || `${lvl.label} pack`} className="durability-product-badge-img" />
-                        </div>
-                      </div>
-                      <div className="durability-info">
-                        <div className="durability-label-row">
-                          <span className="durability-label">{lvl.label}</span>
-                          <BiteMeter level={lvl.level} />
-                        </div>
-                        <p className="durability-caption">{lvl.caption}</p>
-                        {cardMinPrice != null && (
-                          <div className="price">{cardMatches.length > 1 ? `From ${formatPrice(cardMinPrice)}` : formatPrice(cardMinPrice)}</div>
-                        )}
-                        {lvl.productName && (
-                          <div className="product-divider">
-                            <p className="product-name">{lvl.productName}</p>
-                          </div>
-                        )}
-                      </div>
-                    </Link>
-                  ) : (
-                    <>
-                      <div className="durability-image-wrap">
-                        <ImageSlot image={lvl.image} alt={lvl.label} hint={lvl.imageHint} className="durability-image" />
-                        <div className="durability-product-badge">
-                          <ImageSlot image={lvl.productImage} alt={lvl.productName} hint={lvl.productImageHint || `${lvl.label} pack`} className="durability-product-badge-img" />
-                        </div>
-                      </div>
-                      <div className="durability-info">
-                        <div className="durability-label-row">
-                          <span className="durability-label">{lvl.label}</span>
-                          <BiteMeter level={lvl.level} />
-                        </div>
-                        <p className="durability-caption">{lvl.caption}</p>
-                        {cardMinPrice != null && (
-                          <div className="price">{cardMatches.length > 1 ? `From ${formatPrice(cardMinPrice)}` : formatPrice(cardMinPrice)}</div>
-                        )}
-                        {lvl.productName && (
-                          <div className="product-divider">
-                            <p className="product-name">{lvl.productName}</p>
-                          </div>
-                        )}
-                      </div>
-                    </>
-                  )}
-                  <div className="durability-info" style={{ paddingTop: 0 }}>
-                    <ProductAddButton
-                      products={products}
-                      productLabel={`BetterBone ${lvl.label}`}
-                      seriesIncludes={lvl.seriesIncludes}
-                      variationIncludes={lvl.variationIncludes}
-                      variationIncludesAny={lvl.variationIncludesAny}
-                    />
-                  </div>
-                </div>
-                );
+            <BetterBoneGuide
+              heading={durability.guide.heading}
+              sub={durability.guide.sub}
+              playtimeWishbone={durability.guide.playtimeWishbone}
+              playtimeGo={durability.guide.playtimeGo}
+              levels={durability.levels.map((lvl, i) => {
+                const goLvl = durability.go.levels[i];
+                return {
+                  caption: lvl.caption, claim: lvl.productName, dot: lvl.dot,
+                  wishboneName: lvl.labelVariants[0], goName: goLvl.label,
+                  wishboneId: `durability-card-${lvl.label.toLowerCase()}`,
+                  goId: `go-card-${goLvl.label.toLowerCase()}`,
+                  wishboneAvailable: levelHasProducts(lvl),
+                  goAvailable: levelHasProducts(goLvl),
+                };
               })}
-            </div>
+            />
           </div>
         </section>
       )}
+
+      {durability && renderDurability(durability, { sectionId: hasGo ? 'wishbone' : 'shop', cardPrefix: 'durability-card-', hideSelector: hasGo, productPrefix: hasGo ? ' Wishbone' : '' })}
+      {durability && hasGo && renderDurability(durability.go, { sectionId: 'go', alt: true, cardPrefix: 'go-card-', hideSelector: true, productPrefix: ' GO' })}
 
       {intro && (
         <section className="feature-intro">

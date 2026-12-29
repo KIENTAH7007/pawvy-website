@@ -5,6 +5,7 @@ import { brandNameFromSlug, BRAND_SLUGS, BRAND_HERO_PHOTOS, displayBrandName } f
 import { BRAND_CONTENT, faqSlug } from '../../../lib/brandContent';
 import { buildOgMeta } from '../../../lib/seo';
 import BrandDeepDive from '../../../components/BrandDeepDive';
+import { findMatches } from '../../../lib/matching';
 import FaqAutoOpen from '../../../components/FaqAutoOpen';
 
 export async function generateStaticParams() {
@@ -46,6 +47,11 @@ export default async function BrandPage({ params }) {
     tagline: '', description: `Shop ${displayBrandName(brandName)} on Pawvy.`, exclusive: false, faqs: [],
   };
   const heroPhoto = BRAND_HERO_PHOTOS[brandName];
+  // Optional per-brand hero buttons (BetterBone GO, Dec 2026). An action with
+  // seriesIncludes only shows while such a product is active; with fewer than
+  // two actions left the default Shop now / FAQ buttons are used.
+  const heroActionsAll = (content.heroActions || []).filter(a => !a.seriesIncludes || findMatches(products, { seriesIncludes: a.seriesIncludes }).length > 0);
+  const heroActions = content.heroActions && heroActionsAll.some(a => a.seriesIncludes) ? heroActionsAll : null;
 
   return (
     <>
@@ -66,8 +72,16 @@ export default async function BrandPage({ params }) {
               : `Official Singapore distributor of ${displayBrandName(brandName)}.`}
           </p>
           <div className="subhero-actions">
-            <a href="#shop" className="btn btn-orange"><span>Shop now</span></a>
-            <a href="#faq" className="btn btn-outline-light"><span>FAQ</span></a>
+            {heroActions ? heroActions.map(a => (
+              <a key={a.label} href={a.href} className={`btn ${a.variant === 'orange' ? 'btn-orange' : 'btn-outline-light'}`}>
+                <span>{a.label}{a.badge && <b className="btn-badge">{a.badge}</b>}</span>
+              </a>
+            )) : (
+              <>
+                <a href="#shop" className="btn btn-orange"><span>Shop now</span></a>
+                <a href="#faq" className="btn btn-outline-light"><span>FAQ</span></a>
+              </>
+            )}
           </div>
         </div>
       </section>
