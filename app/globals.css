@@ -1311,7 +1311,7 @@ footer.site-footer { background: var(--navy); color: var(--cream); padding-top: 
 
 /* BetterBone GO (Dec 2026) — "Find the right BetterBone" guide, GO colour strip, hero badge */
 .bb-guide-section { padding: 56px 0; background: var(--cream); border-bottom: 1px solid var(--line); }
-.bb-guide { max-width: 980px; margin: 0 auto; background: var(--ivory); border: 2px solid rgba(20,33,61,.08); border-radius: 24px; padding: 32px 32px 28px; }
+.bb-guide { max-width: 980px; margin: 0 auto; background: var(--ivory); border: 2px solid var(--orange); border-radius: 24px; padding: 32px 32px 28px; }
 .bb-guide h2 { font-weight: 900; font-size: 30px; color: var(--navy); text-align: center; margin: 0; }
 .bb-guide-sub { margin: 6px 0 26px; text-align: center; font-size: 14px; color: var(--dark-gray); }
 .bb-guide-q { font-size: 15px; font-weight: 700; color: var(--navy); margin-bottom: 10px; }

@@ -1,0 +1,25 @@
+Part 3f - Website: orange border on "Find the right BetterBone" card + photo cache-buster (pawvy-website)
+
+Changed files (complete files):
+  app/globals.css   (orange border on the guide card)
+  lib/api.js        (adds &v=2 to product photo URLs so browsers load the new, roomier crops from the app)
+
+Goes together with the pawvy-app patch of the same name (photo margin).
+
+HOW TO COPY (Windows). Unzip to a folder OUTSIDE the repo, then in cmd, inside the website repo root:
+  xcopy "C:\path\to\unzipped\repo-files\*" . /E /Y
+(Do NOT copy the repo-files folder itself, and do not copy this text file.)
+
+1. Staging
+  git checkout staging
+  git pull
+  git status          <- should list ONLY the 2 files above as modified
+  git add -A
+  git commit -m "Guide card orange border, product photo cache-buster"
+  git push origin staging
+
+2. Merge to main (after staging looks right)
+  git checkout main
+  git pull
+  git merge staging
+  git push origin main
