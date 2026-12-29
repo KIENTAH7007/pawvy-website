@@ -157,7 +157,7 @@ export default function BrandDeepDive({ deepDive, brandDisplayName, products }) 
                 // card's own Add to Cart button already resolved.
                 const siblingIds = cardMatches.map(m => m.id).join(',');
                 const shownLabel = cardLabel(lvl, cardMatches);
-                const showClaim = lvl.productName && !hasGo;
+                const showClaim = !!lvl.productName; // the 40% / 15% / real-deal line sits on every card, Wishbone and GO
                 return (
                 <div className="durability-card" id={`${o.cardPrefix}${lvl.label.toLowerCase()}`} key={lvl.label}>
                   {primary ? (
@@ -430,11 +430,17 @@ export default function BrandDeepDive({ deepDive, brandDisplayName, products }) 
                 </div>
               ))}
             </div>
-            <div className="pf-vet-badge">
-              <div className="pf-vet-icon"><VetIcon /></div>
-              <h3>{checklist.badgeHeading}</h3>
-              <p>{checklist.badgeBody}</p>
-            </div>
+            {checklist.image ? (
+              <div className="pf-checklist-photo">
+                <img src={checklist.image} alt={checklist.imageAlt || ''} loading="lazy" decoding="async" />
+              </div>
+            ) : (
+              <div className="pf-vet-badge">
+                <div className="pf-vet-icon"><VetIcon /></div>
+                <h3>{checklist.badgeHeading}</h3>
+                <p>{checklist.badgeBody}</p>
+              </div>
+            )}
           </div>
         </section>
       )}

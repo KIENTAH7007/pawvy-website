@@ -62,7 +62,6 @@ export default function BetterBoneGuide({ heading, sub, playtimeWishbone, playti
             onClick={() => setHardness(i)}
           >
             <span className="bb-guide-btn-row"><i style={{ background: l.dot }} />{l.caption}</span>
-            {l.claim && <span className="bb-guide-claim">{l.claim}</span>}
           </button>
         ))}
       </div>
@@ -82,7 +81,6 @@ export default function BetterBoneGuide({ heading, sub, playtimeWishbone, playti
           <div>
             <div className="bb-guide-result-k">We'd suggest</div>
             <div className="bb-guide-result-t">{result.title}</div>
-            {lvl.claim && <div className="bb-guide-result-c">{lvl.claim}</div>}
             {result.note && <div className="bb-guide-result-c">{result.note}</div>}
           </div>
           <button type="button" className="btn btn-orange" onClick={() => jump(result.targetId)}><span>{result.button}</span></button>

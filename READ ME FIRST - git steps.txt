@@ -1,22 +1,21 @@
-Website: GiGwi cards from the Pawvy App + NEW badge moved off the product photos
+Website: Janice's comments (footer, BetterBone, Lillidale, Puzzle Feeder)
 
-What it does:
-  - GiGwi "Shop by category": cards are now built from the category, card name, size label and
-    featured settings in the Pawvy App (needs the app zip first). Archive a SKU in the app and it
-    leaves its card; un-archive and it comes back. Card and pop-up look exactly as today.
-    If the app has no GiGwi category settings yet, the page falls back to the old fixed list.
-  - NEW badge never covers the photo any more:
-      shop and add-to-cart cards: small NEW pill next to the brand pill, always on ONE row
-      brand-page cards (GiGwi, Puzzle Feeder, Lillidale, Salmoil, East Sea Brother): NEW pill in
-      front of the product name.
+1. Footer: the line above the big PAWVY is split into 3 equal boxes. Explore is centred in the middle box,
+   Connect's longest line ends exactly on the right edge. On phones it stays one column as before.
+2. Footer: "Official distributor. Authentic products." on one row, "Local support." on the next.
+3. BetterBone page: the 40% / 15% / The real deal lines are removed from the "Find the right BetterBone" card
+   (and its result bar) and shown on all 6 product cards (3 Wishbone, 3 GO).
+4. Lillidale: Antimicrobial Care and Wellness card texts updated.
+5. Puzzle Feeder: the "Vet Recommended" box is replaced by your photo, exactly as tall as the checklist.
 
 Changed files (complete files):
-  app/globals.css          (also contains the earlier "guide border" change from the Part 3f patch)
-  components/CategoryBrowser.jsx
-  components/FitCard.jsx
-  components/ProductAddButton.jsx
-  components/ProductCard.jsx
-  lib/matching.js
+  app/globals.css
+  components/Footer.jsx
+  components/BetterBoneGuide.jsx
+  components/BrandDeepDive.jsx
+  lib/brandContent.js
+New file:
+  public/brand-features/puzzlefeeder/checklist-hands.jpg
 
 HOW TO COPY (Windows). Unzip to a folder OUTSIDE the repo, then in cmd, inside the website repo root:
   xcopy "C:\path\to\unzipped\repo-files\*" . /E /Y
@@ -25,9 +24,9 @@ HOW TO COPY (Windows). Unzip to a folder OUTSIDE the repo, then in cmd, inside t
 1. Staging
   git checkout staging
   git pull
-  git status          <- should list ONLY the 6 files above as modified
+  git status          <- should list the 5 changed files above (plus the new photo as untracked)
   git add -A
-  git commit -m "GiGwi cards from Pawvy App, NEW badge off the photos"
+  git commit -m "Janice comments: footer, BetterBone taglines, Lillidale text, Puzzle Feeder photo"
   git push origin staging
 
 2. Merge to main (after staging looks right)

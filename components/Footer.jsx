@@ -8,7 +8,7 @@ export default function Footer() {
           <div className="foot-brand">
             <img src="/pawvy-logo-white.png" alt="Pawvy" />
             <p>We help you make informed choices.</p>
-            <p className="foot-trust">Official distributor. Authentic products. Local support.</p>
+            <p className="foot-trust"><span>Official distributor. Authentic products.</span><span>Local support.</span></p>
           </div>
           <div className="foot-col">
             <div className="eyebrow" style={{ color: 'var(--light-pitch)' }}>Explore</div>

@@ -492,11 +492,16 @@ nav.site-nav.scrolled { background: rgba(20,33,61,.92); backdrop-filter: blur(10
 
 /* ---------- Footer ---------- */
 footer.site-footer { background: var(--navy); color: var(--cream); padding-top: 70px; overflow: hidden; position: relative; }
-.foot-grid { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 40px; padding-bottom: 50px; border-bottom: 1px solid rgba(245,242,235,.14); }
-@media (max-width: 760px) { .foot-grid { grid-template-columns: 1fr; gap: 32px; } }
+.foot-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; padding-bottom: 50px; border-bottom: 1px solid rgba(245,242,235,.14); }
+/* Desktop: the line above the big PAWVY is split into 3 equal boxes. Brand sits at the left edge, Explore is centred in the
+   middle box, and Connect's longest line ends exactly on the right edge. Text inside each block stays left-aligned. */
+.foot-grid .foot-col:nth-child(2) { justify-self: center; }
+.foot-grid .foot-col:nth-child(3) { justify-self: end; }
+@media (max-width: 760px) { .foot-grid { grid-template-columns: 1fr; gap: 32px; } .foot-grid .foot-col:nth-child(2), .foot-grid .foot-col:nth-child(3) { justify-self: start; } }
 .foot-brand img { height: 36px; margin-bottom: 14px; }
 .foot-brand p { color: rgba(245,242,235,.6); font-size: 14px; max-width: 280px; }
 .foot-brand p.foot-trust { font-size: 12.5px; color: rgba(245,242,235,.45); margin-top: 6px; }
+.foot-brand p.foot-trust span { display: block; }
 .foot-col a, .foot-col div { display: block; font-size: 14.5px; margin-bottom: 11px; color: rgba(245,242,235,.85); font-weight: 700; }
 .foot-col a:hover { color: var(--orange); }
 .foot-bottom { padding: 26px 0; font-size: 13px; color: rgba(245,242,235,.4); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
@@ -669,8 +674,12 @@ footer.site-footer { background: var(--navy); color: var(--cream); padding-top: 
 .pf-stat-label { font-size: 13.5px; font-weight: 700; color: rgba(245,242,235,.65); margin-top: 8px; text-transform: uppercase; letter-spacing: .5px; }
 
 .pf-checklist { padding: 100px 0; background: var(--cream); }
-.pf-checklist-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 70px; align-items: center; }
+.pf-checklist-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 70px; align-items: stretch; }
 @media (max-width: 860px) { .pf-checklist-grid { grid-template-columns: 1fr; gap: 32px; } }
+/* Photo beside the checklist: exactly as tall as the checklist text (eyebrow to last line), same rounded corners as before. */
+.pf-checklist-photo { position: relative; border-radius: 26px; overflow: hidden; min-height: 280px; }
+.pf-checklist-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+@media (max-width: 860px) { .pf-checklist-photo { aspect-ratio: 4 / 3; min-height: 0; } }
 .pf-checklist-copy h2 { font-weight: 900; font-size: clamp(28px,3.6vw,40px); color: var(--navy); letter-spacing: -.6px; margin-bottom: 24px; }
 .pf-check-item { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-top: 1px solid rgba(20,33,61,.1); font-size: 16px; font-weight: 700; color: var(--navy); }
 .pf-check-item:last-child { border-bottom: 1px solid rgba(20,33,61,.1); }
