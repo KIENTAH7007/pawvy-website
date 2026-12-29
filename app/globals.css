@@ -1177,13 +1177,13 @@ footer.site-footer { background: var(--navy); color: var(--cream); padding-top: 
 .lil-pillars h2 { font-weight: 900; font-size: clamp(28px,3.6vw,40px); color: var(--navy); letter-spacing: -.6px; margin-bottom: 14px; }
 .lil-pillars-sub { max-width: 560px; margin: 0 auto 50px; font-size: 16px; color: var(--dark-gray); line-height: 1.7; }
 .lil-pillars-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 24px; text-align: left; }
-.lil-pillar-card { display: block; background: var(--cream); border: 2px solid rgba(20,33,61,.08); border-radius: 24px; overflow: hidden; text-decoration: none; color: inherit; transition: border-color .3s ease, transform .3s ease; }
+.lil-pillar-card { display: flex; flex-direction: column; background: var(--cream); border: 2px solid rgba(20,33,61,.08); border-radius: 24px; overflow: hidden; text-decoration: none; color: inherit; transition: border-color .3s ease, transform .3s ease; }
 .lil-pillar-card:hover { border-color: var(--orange); transform: translateY(-3px); }
 .lil-pillar-image { aspect-ratio: 4/3; width: 100%; object-fit: cover; display: block; }
-.lil-pillar-body { padding: 24px 22px 26px; }
+.lil-pillar-body { padding: 24px 22px 26px; flex: 1; display: flex; flex-direction: column; }
 .lil-pillar-body h3 { font-weight: 600; font-size: 19px; color: var(--navy); margin-bottom: 8px; }
 .lil-pillar-body p { font-size: 14px; color: var(--dark-gray); line-height: 1.6; margin-bottom: 14px; }
-.lil-pillar-link { font-size: 12.5px; font-weight: 600; color: var(--orange); text-transform: uppercase; letter-spacing: .4px; }
+.lil-pillar-link { margin-top: auto; font-size: 12.5px; font-weight: 600; color: var(--orange); text-transform: uppercase; letter-spacing: .4px; }
 
 .lil-before-after { padding: 100px 0 110px; background: var(--navy); text-align: center; }
 .lil-before-after h2 { font-weight: 900; font-size: clamp(28px,3.6vw,40px); color: var(--cream); letter-spacing: -.6px; margin-bottom: 14px; }
